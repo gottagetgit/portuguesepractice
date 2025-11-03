@@ -156,6 +156,24 @@
             display: flex;
             gap: 15px;
             justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .conjugation-link {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .conjugation-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .conjugation-link a:hover {
+            color: #764ba2;
+            text-decoration: underline;
         }
 
         button {
@@ -299,6 +317,12 @@
             <div class="button-group">
                 <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Verificar</button>
                 <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima</button>
+            </div>
+
+            <div class="conjugation-link">
+                <a href="#" id="conjugation-link" target="_blank" rel="noopener noreferrer">
+                    📖 Ver conjugação completa do verbo
+                </a>
             </div>
         </div>
 
@@ -648,6 +672,14 @@
             document.getElementById('hint').textContent = question.hint;
             document.getElementById('question-title').textContent = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
             document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            
+            // Extract verb from hint and update conjugation link
+            const verbMatch = question.hint.match(/\(([^-]+)/);
+            if (verbMatch) {
+                const verb = verbMatch[1].trim();
+                const conjugationUrl = `https://www.conjugateverb.com/pt/${verb}`;
+                document.getElementById('conjugation-link').href = conjugationUrl;
+            }
         }
 
         // Normalize answer for comparison
