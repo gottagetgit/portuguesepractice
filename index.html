@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEPLE B1 Portuguese Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-area {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .sentence {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 150px;
+            border-bottom: 2px solid #667eea;
+            margin: 0 5px;
+        }
+
+        .hint {
+            color: #764ba2;
+            font-style: italic;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .answer-input.correct {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+
+        .answer-input.incorrect {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .correct-answer {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background: #28a745;
+            color: white;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .restart-btn {
+            background: #6c757d;
+            color: white;
+            display: none;
+            margin: 0 auto;
+        }
+
+        .restart-btn:hover {
+            background: #5a6268;
+        }
+
+        .completion-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .completion-screen h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .final-score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 30px 0;
+        }
+
+        .percentage {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .message {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .sentence {
+                font-size: 1em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>DEPLE B1 - Prática de Português</h1>
+        <p class="subtitle">Practice exercises for Portuguese B1 level</p>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">Questão</div>
+                <div class="score-value" id="current-question">1</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Corretas</div>
+                <div class="score-value" id="correct-count">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Incorretas</div>
+                <div class="score-value" id="incorrect-count">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Total</div>
+                <div class="score-value" id="total-questions">50</div>
+            </div>
+        </div>
+
+        <div id="quiz-area">
+            <div class="question-area">
+                <div class="question-number" id="question-title">Questão 1 de 50</div>
+                <div class="sentence" id="sentence"></div>
+                <div class="hint" id="hint"></div>
+            </div>
+
+            <input 
+                type="text" 
+                class="answer-input" 
+                id="answer-input" 
+                placeholder="Digite a sua resposta..."
+                autocomplete="off"
+            >
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="button-group">
+                <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Verificar</button>
+                <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima</button>
+            </div>
+        </div>
+
+        <div class="completion-screen" id="completion-screen">
+            <h2>🎉 Parabéns!</h2>
+            <div class="message">Completou todos os exercícios!</div>
+            <div class="final-score" id="final-score">0/50</div>
+            <div class="percentage" id="percentage">0%</div>
+            <button class="restart-btn" onclick="restartQuiz()">Recomeçar</button>
+        </div>
+    </div>
+
+    <script>
+        // Questions data
+        const questions = [
+            {
+                sentence: "Na próxima semana, eu _____ o meu exame de português.",
+                hint: "(fazer - futuro)",
+                answers: ["farei", "vou fazer"],
+                explanation: "Futuro simples ou futuro perifrástico"
+            },
+            {
+                sentence: "Ontem, nós _____ ao cinema.",
+                hint: "(ir - pretérito perfeito)",
+                answers: ["fomos"],
+                explanation: "Pretérito perfeito do indicativo"
+            },
+            {
+                sentence: "Se eu _____ dinheiro, compraria uma casa nova.",
+                hint: "(ter - imperfeito do conjuntivo)",
+                answers: ["tivesse"],
+                explanation: "Imperfeito do conjuntivo em frases condicionais"
+            },
+            {
+                sentence: "Eles _____ em Lisboa há cinco anos.",
+                hint: "(viver - presente)",
+                answers: ["vivem"],
+                explanation: "Presente do indicativo"
+            },
+            {
+                sentence: "Quando eu era criança, _____ muito feliz.",
+                hint: "(ser - pretérito imperfeito)",
+                answers: ["era"],
+                explanation: "Pretérito imperfeito para ações habituais no passado"
+            },
+            {
+                sentence: "Espero que ela _____ amanhã.",
+                hint: "(vir - presente do conjuntivo)",
+                answers: ["venha"],
+                explanation: "Presente do conjuntivo após 'espero que'"
+            },
+            {
+                sentence: "Tu _____ estudar mais para o exame.",
+                hint: "(dever - condicional)",
+                answers: ["deverias"],
+                explanation: "Condicional para dar conselhos"
+            },
+            {
+                sentence: "Nós já _____ este filme três vezes.",
+                hint: "(ver - pretérito perfeito composto)",
+                answers: ["vimos", "temos visto"],
+                explanation: "Pretérito perfeito ou pretérito perfeito composto"
+            },
+            {
+                sentence: "Amanhã, vocês _____ à festa?",
+                hint: "(ir - futuro)",
+                answers: ["irão", "vão ir", "vão"],
+                explanation: "Futuro simples ou perifrástico"
+            },
+            {
+                sentence: "É importante que nós _____ pontualmente.",
+                hint: "(chegar - presente do conjuntivo)",
+                answers: ["cheguemos"],
+                explanation: "Presente do conjuntivo após expressões de necessidade"
+            },
+            {
+                sentence: "Quando _____ tempo, eu leio um livro.",
+                hint: "(ter - presente)",
+                answers: ["tenho"],
+                explanation: "Presente do indicativo em orações temporais"
+            },
+            {
+                sentence: "Se tu _____ cedo, podemos sair juntos.",
+                hint: "(acordar - futuro do conjuntivo)",
+                answers: ["acordares"],
+                explanation: "Futuro do conjuntivo após 'se'"
+            },
+            {
+                sentence: "Ela _____ a chorar quando ouviu a notícia.",
+                hint: "(começar - pretérito perfeito)",
+                answers: ["começou"],
+                explanation: "Pretérito perfeito para ações pontuais no passado"
+            },
+            {
+                sentence: "Nós _____ de férias no próximo mês.",
+                hint: "(estar - futuro)",
+                answers: ["estaremos", "vamos estar"],
+                explanation: "Futuro do indicativo"
+            },
+            {
+                sentence: "Talvez eles _____ atrasados.",
+                hint: "(estar - presente do conjuntivo)",
+                answers: ["estejam"],
+                explanation: "Presente do conjuntivo após 'talvez'"
+            },
+            {
+                sentence: "Eu _____ todos os dias às 7 horas.",
+                hint: "(acordar - presente)",
+                answers: ["acordo"],
+                explanation: "Presente do indicativo para rotinas"
+            },
+            {
+                sentence: "Quando eu _____ jovem, jogava futebol.",
+                hint: "(ser - pretérito imperfeito)",
+                answers: ["era"],
+                explanation: "Pretérito imperfeito em descrições do passado"
+            },
+            {
+                sentence: "É possível que _____ amanhã.",
+                hint: "(chover - presente do conjuntivo)",
+                answers: ["chova"],
+                explanation: "Presente do conjuntivo após 'é possível que'"
+            },
+            {
+                sentence: "Eles _____ a casa ontem à noite.",
+                hint: "(limpar - pretérito perfeito)",
+                answers: ["limparam"],
+                explanation: "Pretérito perfeito do indicativo"
+            },
+            {
+                sentence: "Se eu _____ ao Porto, visito-te.",
+                hint: "(ir - futuro do conjuntivo)",
+                answers: ["for"],
+                explanation: "Futuro do conjuntivo em orações condicionais"
+            },
+            {
+                sentence: "Tu _____ viajar mais no ano passado.",
+                hint: "(querer - pretérito imperfeito)",
+                answers: ["querias"],
+                explanation: "Pretérito imperfeito do indicativo"
+            },
+            {
+                sentence: "Nós _____ muito cansados depois do trabalho.",
+                hint: "(ficar - presente)",
+                answers: ["ficamos"],
+                explanation: "Presente do indicativo"
+            },
+            {
+                sentence: "Duvido que ele _____ a verdade.",
+                hint: "(dizer - presente do conjuntivo)",
+                answers: ["diga"],
+                explanation: "Presente do conjuntivo após 'duvido que'"
+            },
+            {
+                sentence: "Vocês _____ sempre comigo quando eu precisava.",
+                hint: "(estar - pretérito imperfeito)",
+                answers: ["estavam"],
+                explanation: "Pretérito imperfeito para ações habituais no passado"
+            },
+            {
+                sentence: "Eu _____ o meu melhor no exame.",
+                hint: "(fazer - pretérito perfeito)",
+                answers: ["fiz"],
+                explanation: "Pretérito perfeito do indicativo"
+            },
+            {
+                sentence: "Quando nós _____ ricos, compraremos uma casa.",
+                hint: "(ser - futuro do conjuntivo)",
+                answers: ["formos"],
+                explanation: "Futuro do conjuntivo em orações temporais"
+            },
+            {
+                sentence: "Ela _____ para o trabalho todos os dias de autocarro.",
+                hint: "(ir - presente)",
+                answers: ["vai"],
+                explanation: "Presente do indicativo para rotinas"
+            },
+            {
+                sentence: "É necessário que tu _____ mais água.",
+                hint: "(beber - presente do conjuntivo)",
+                answers: ["bebas"],
+                explanation: "Presente do conjuntivo após expressões impessoais"
+            },
+            {
+                sentence: "Eles _____ juntos há dez anos.",
+                hint: "(trabalhar - presente)",
+                answers: ["trabalham"],
+                explanation: "Presente do indicativo com duração"
+            },
+            {
+                sentence: "Se vocês _____ ajuda, telefonem-me.",
+                hint: "(precisar - futuro do conjuntivo)",
+                answers: ["precisarem"],
+                explanation: "Futuro do conjuntivo após 'se'"
+            },
+            {
+                sentence: "Antigamente, nós _____ na praia todos os verões.",
+                hint: "(brincar - pretérito imperfeito)",
+                answers: ["brincávamos"],
+                explanation: "Pretérito imperfeito para hábitos passados"
+            },
+            {
+                sentence: "Oxalá ele _____ a tempo!",
+                hint: "(chegar - presente do conjuntivo)",
+                answers: ["chegue"],
+                explanation: "Presente do conjuntivo após 'oxalá'"
+            },
+            {
+                sentence: "Tu _____ um bolo delicioso ontem.",
+                hint: "(fazer - pretérito perfeito)",
+                answers: ["fizeste"],
+                explanation: "Pretérito perfeito do indicativo - 2ª pessoa"
+            },
+            {
+                sentence: "Nós não _____ sair porque estava a chover.",
+                hint: "(poder - pretérito perfeito)",
+                answers: ["pudemos"],
+                explanation: "Pretérito perfeito do indicativo"
+            },
+            {
+                sentence: "Caso tu _____ tarde, começamos sem ti.",
+                hint: "(chegar - presente do conjuntivo)",
+                answers: ["chegues"],
+                explanation: "Presente do conjuntivo após 'caso'"
+            },
+            {
+                sentence: "Ela _____ muito inteligente e simpática.",
+                hint: "(ser - presente)",
+                answers: ["é"],
+                explanation: "Presente do indicativo para características permanentes"
+            },
+            {
+                sentence: "Quando eu _____ o trabalho, vou para casa.",
+                hint: "(terminar - futuro do conjuntivo)",
+                answers: ["terminar"],
+                explanation: "Futuro do conjuntivo em orações temporais"
+            },
+            {
+                sentence: "Vocês _____ visitar o museu amanhã?",
+                hint: "(querer - presente)",
+                answers: ["querem"],
+                explanation: "Presente do indicativo para planos"
+            },
+            {
+                sentence: "Eu gostaria que tu _____ mais cuidado.",
+                hint: "(ter - imperfeito do conjuntivo)",
+                answers: ["tivesses"],
+                explanation: "Imperfeito do conjuntivo após condicional"
+            },
+            {
+                sentence: "Eles _____ uma festa na próxima sexta-feira.",
+                hint: "(fazer - futuro)",
+                answers: ["farão", "vão fazer"],
+                explanation: "Futuro do indicativo"
+            },
+            {
+                sentence: "Sempre que eu _____ tempo, vou ao ginásio.",
+                hint: "(ter - presente)",
+                answers: ["tenho"],
+                explanation: "Presente do indicativo em orações temporais habituais"
+            },
+            {
+                sentence: "É bom que nós _____ cedo para o aeroporto.",
+                hint: "(sair - presente do conjuntivo)",
+                answers: ["saiamos"],
+                explanation: "Presente do conjuntivo após 'é bom que'"
+            },
+            {
+                sentence: "Tu _____ muito bem português!",
+                hint: "(falar - presente)",
+                answers: ["falas"],
+                explanation: "Presente do indicativo"
+            },
+            {
+                sentence: "Se ela _____ estudar, teria passado no exame.",
+                hint: "(querer - mais-que-perfeito composto)",
+                answers: ["tivesse querido", "quisesse"],
+                explanation: "Imperfeito do conjuntivo ou mais-que-perfeito composto"
+            },
+            {
+                sentence: "Nós _____ ao parque quando o tempo está bom.",
+                hint: "(ir - presente)",
+                answers: ["vamos"],
+                explanation: "Presente do indicativo para hábitos"
+            },
+            {
+                sentence: "Antes de tu _____, telefona-me.",
+                hint: "(sair - infinitivo pessoal)",
+                answers: ["saíres"],
+                explanation: "Infinitivo pessoal flexionado"
+            },
+            {
+                sentence: "Eles _____ muitas línguas estrangeiras.",
+                hint: "(falar - presente)",
+                answers: ["falam"],
+                explanation: "Presente do indicativo"
+            },
+            {
+                sentence: "Eu _____ contente se passasse no exame.",
+                hint: "(ficar - condicional)",
+                answers: ["ficaria"],
+                explanation: "Condicional simples"
+            },
+            {
+                sentence: "É provável que vocês _____ razão.",
+                hint: "(ter - presente do conjuntivo)",
+                answers: ["tenham"],
+                explanation: "Presente do conjuntivo após 'é provável que'"
+            },
+            {
+                sentence: "Tu _____ em casa quando eu telefonei.",
+                hint: "(estar - pretérito imperfeito)",
+                answers: ["estavas"],
+                explanation: "Pretérito imperfeito para ação em curso no passado"
+            }
+        ];
+
+        // Game state
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let answered = false;
+
+        // Initialize the quiz
+        function initQuiz() {
+            displayQuestion();
+            document.getElementById('answer-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !answered) {
+                    e.preventDefault();
+                    checkAnswer();
+                }
+            });
+            
+            // Global Enter key handler for advancing to next question
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && answered) {
+                    e.preventDefault();
+                    nextQuestion();
+                }
+            });
+        }
+
+        // Display current question
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('sentence').innerHTML = question.sentence.replace('_____', '<span class="blank">_____</span>');
+            document.getElementById('hint').textContent = question.hint;
+            document.getElementById('question-title').textContent = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+        }
+
+        // Normalize answer for comparison
+        function normalizeAnswer(answer) {
+            return answer.toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+
+        // Check the user's answer
+        function checkAnswer() {
+            if (answered) return;
+
+            const userAnswer = document.getElementById('answer-input').value;
+            const question = questions[currentQuestionIndex];
+            const feedback = document.getElementById('feedback');
+            const answerInput = document.getElementById('answer-input');
+            
+            if (!userAnswer.trim()) {
+                alert('Por favor, digite uma resposta!');
+                return;
+            }
+
+            answered = true;
+            const normalizedUserAnswer = normalizeAnswer(userAnswer);
+            const isCorrect = question.answers.some(ans => normalizeAnswer(ans) === normalizedUserAnswer);
+
+            if (isCorrect) {
+                correctCount++;
+                answerInput.classList.add('correct');
+                feedback.className = 'feedback correct';
+                feedback.style.display = 'block';
+                feedback.innerHTML = `✓ Correto! ${question.explanation}`;
+            } else {
+                incorrectCount++;
+                answerInput.classList.add('incorrect');
+                feedback.className = 'feedback incorrect';
+                feedback.style.display = 'block';
+                feedback.innerHTML = `✗ Incorreto. A resposta correta é: <span class="correct-answer">${question.answers[0]}</span><br>${question.explanation}`;
+            }
+
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'block';
+            answerInput.disabled = true;
+        }
+
+        // Move to next question
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex >= questions.length) {
+                showCompletionScreen();
+                return;
+            }
+
+            // Reset UI
+            answered = false;
+            const answerInput = document.getElementById('answer-input');
+            answerInput.value = '';
+            answerInput.className = 'answer-input';
+            answerInput.disabled = false;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'block';
+            document.getElementById('next-btn').style.display = 'none';
+
+            displayQuestion();
+            answerInput.focus();
+        }
+
+        // Show completion screen
+        function showCompletionScreen() {
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('completion-screen').style.display = 'block';
+            document.querySelector('.restart-btn').style.display = 'block';
+            
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            document.getElementById('final-score').textContent = `${correctCount}/${questions.length}`;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excelente trabalho! Está muito bem preparado!';
+            } else if (percentage >= 75) {
+                message = 'Muito bom! Continue a praticar!';
+            } else if (percentage >= 60) {
+                message = 'Bom trabalho! Revise os erros e tente novamente.';
+            } else {
+                message = 'Continue a estudar! A prática leva à perfeição.';
+            }
+            
+            document.querySelector('.message').textContent = message;
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            incorrectCount = 0;
+            answered = false;
+
+            document.getElementById('correct-count').textContent = '0';
+            document.getElementById('incorrect-count').textContent = '0';
+            document.getElementById('quiz-area').style.display = 'block';
+            document.getElementById('completion-screen').style.display = 'none';
+
+            const answerInput = document.getElementById('answer-input');
+            answerInput.value = '';
+            answerInput.className = 'answer-input';
+            answerInput.disabled = false;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'block';
+            document.getElementById('next-btn').style.display = 'none';
+
+            displayQuestion();
+            answerInput.focus();
+        }
+
+        // Start the quiz when page loads
+        window.onload = function() {
+            initQuiz();
+            document.getElementById('answer-input').focus();
+        };
+    </script>
+</body>
+</html>
+
